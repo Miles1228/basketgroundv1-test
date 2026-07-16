@@ -1,0 +1,57 @@
+classDiagram
+    class User {
+        +Int id
+        +String email
+        +String password
+        +String nickname
+        +String? avatarUrl
+        +DateTime createdAt
+        +DateTime updatedAt
+    }
+
+    class Court {
+        +Int id
+        +String name
+        +String address
+        +Float latitude
+        +Float longitude
+        +String? description
+        +String facilities
+        +String? imageUrl
+        +Int createdBy
+        +DateTime createdAt
+        +DateTime updatedAt
+    }
+
+    class CourtImage {
+        +Int id
+        +Int courtId
+        +String url
+        +Int uploadedBy
+        +DateTime createdAt
+    }
+
+    class Review {
+        +Int id
+        +Int courtId
+        +Int userId
+        +Int rating
+        +String content
+        +DateTime createdAt
+        +DateTime updatedAt
+    }
+
+    class Favorite {
+        +Int id
+        +Int userId
+        +Int courtId
+        +DateTime createdAt
+    }
+
+    User "1" -- "many" Court : creates
+    User "1" -- "many" Review : writes
+    User "1" -- "many" Favorite : bookmarks
+    User "1" -- "many" CourtImage : uploads
+    Court "1" -- "many" CourtImage : has
+    Court "1" -- "many" Review : receives
+    Court "1" -- "many" Favorite : favorited_by

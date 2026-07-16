@@ -1,0 +1,113 @@
+sequenceDiagram
+    participant User
+    participant MapContainer as MapContainer.tsx
+    participant AMap as AMap JS API
+    participant useCourts as useCourts.ts
+    participant API as /api/courts
+    participant DB as SQLite
+
+    User->>MapContainer: 打开首页
+    MapContainer->>AMap: 加载 AMap JS API 2.0
+    AMap-->>MapContainer: 地图实例就绪
+    MapContainer->>MapContainer: 初始化地图（默认中心：北京）
+    AMap-->>MapContainer: 地图渲染完成
+
+    MapContainer->>useCourts: fetchCourtsByBounds(bounds)
+    useCourts->>API: GET /api/courts?sw_lat=...&sw_lng=...&ne_lat=...&ne_lng=...
+    API->>DB: SELECT * FROM courts WHERE lat/lng IN bounds
+    DB-->>API: 球场列表
+    API-->>useCourts: { code: 0, data: [...] }
+
+    useCourts-->>MapContainer: 球场数据
+    MapContainer->>AMap: 为每个球场创建 Marker
+    AMap-->>User: 地图上显示球场标记
+
+    User->>MapContainer: 拖拽/缩放地图
+    MapContainer->>useCourts: 防抖后重新 fetchCourtsByBounds(newBounds)
+    useCourts->>API: GET /api/courts (新 bounds)
+    API-->>useCourts: 更新后的球场列表
+    useCourts-->>MapContainer: 新数据，移除旧标记，添加新标记
+
+---
+title: 用户注册与登录流程
+---
+sequenceDiagram
+    participant User
+    participant RegisterForm as RegisterForm.tsx
+    participant AuthContext as AuthContext.tsx
+    participant API as /api/auth
+    participant Server as Express
+    participant DB as SQLite
+
+    Note over User,DB: === 注册流程 ===
+
+    User->>RegisterForm: 填写邮箱、密码、昵称 → 提交
+    RegisterForm->>AuthContext: register(email, password, nickname)
+    AuthContext->>API: POST /api/auth/register
+    API->>Server: authRoute
+    Server->>Server: Zod 校验输入
+    Server->>DB: SELECT * FROM users WHERE email = ?
+    DB-->>Server: 无结果（邮箱未注册）
+    Server->>Server: bcrypt.hash(password)
+    Server->>DB: INSERT INTO users (...)
+    DB-->>Server: 新用户记录
+    Server->>Server: jwt.sign({ userId, email })
+    Server-->>API: { code: 0, data: { user, token } }
+    API-->>AuthContext: 注册成功
+    AuthContext->>AuthContext: localStorage.setItem('token', token)
+    AuthContext->>AuthContext: setUser(user)
+    AuthContext-->>RegisterForm: 状态更新
+    RegisterForm-->>User: 跳转首页（已登录状态）
+
+    Note over User,DB: === 登录流程 ===
+
+    User->>RegisterForm: 填写邮箱、密码 → 提交
+    RegisterForm->>AuthContext: login(email, password)
+    AuthContext->>API: POST /api/auth/login
+    API->>Server: authRoute
+    Server->>DB: SELECT * FROM users WHERE email = ?
+    DB-->>Server: 用户记录
+    Server->>Server: bcrypt.compare(password, hash)
+    Server-->>API: { code: 0, data: { user, token } }
+    API-->>AuthContext: 登录成功
+    AuthContext-->>User: 跳转首页
+
+---
+title: 新增球场（含图片上传）流程
+---
+sequenceDiagram
+    participant User
+    participant CourtForm as CourtForm.tsx
+    participant ImageUpload as ImageUpload.tsx
+    participant API_Upload as /api/upload
+    participant API_Court as /api/courts
+    participant Server as Express
+    participant FS as 文件系统
+    participant DB as SQLite
+
+    User->>CourtForm: 打开"新增球场"页面
+    User->>CourtForm: 在地图上选点（经度、纬度）
+    CourtForm->>CourtForm: 反向地理编码 → 获取地址
+
+    User->>CourtForm: 填写名称、描述、选择设施标签
+
+    User->>ImageUpload: 选择/拖拽照片（最多5张）
+    ImageUpload->>API_Upload: POST /api/upload (multipart/form-data)
+    API_Upload->>Server: uploadRoute
+    Server->>Server: Multer 接收文件 → 校验类型/大小
+    Server->>FS: 保存到 /uploads/ 目录
+    FS-->>Server: 文件路径
+    Server-->>API_Upload: { code: 0, data: { url: "/uploads/xxx.jpg" } }
+    API_Upload-->>ImageUpload: 上传成功，返回 URL
+    ImageUpload-->>CourtForm: 图片 URL 列表
+
+    User->>CourtForm: 点击"提交"
+    CourtForm->>API_Court: POST /api/courts (JSON body)
+    Note over API_Court: { name, address, lat, lng, description, facilities, imageUrls }
+    API_Court->>Server: authMiddleware 校验 JWT
+    Server->>Server: Zod 校验
+    Server->>DB: INSERT INTO courts + court_images
+    DB-->>Server: 新球场 + 图片记录
+    Server-->>API_Court: { code: 0, data: { id, ... } }
+    API_Court-->>CourtForm: 创建成功
+    CourtForm-->>User: 跳转到新球场详情页

@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  password  String
+  nickname  String
+  avatarUrl String?   @map("avatar_url")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  courts      Court[]
+  courtImages CourtImage[]
+  reviews     Review[]
+  favorites   Favorite[]
+  @@map("users")
+}
+
+model Court {
+  id          Int       @id @default(autoincrement())
+  name        String
+  address     String
+  latitude    Float
+  longitude   Float
+  description String?
+  facilities  String
+  imageUrl    String?   @map("image_url")
+  createdBy   Int       @map("created_by")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  creator     User      @relation(fields: [createdBy], references: [id])
+  images      CourtImage[]
+  reviews     Review[]
+  favorites   Favorite[]
+  @@map("courts")
+}
+
+model CourtImage {
+  id         Int      @id @default(autoincrement())
+  courtId    Int      @map("court_id")
+  url        String
+  uploadedBy Int      @map("uploaded_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+  court      Court    @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  uploader   User     @relation(fields: [uploadedBy], references: [id])
+  @@map("court_images")
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  courtId   Int      @map("court_id")
+  userId    Int      @map("user_id")
+  rating    Int
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  court     Court    @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
+  @@map("reviews")
+}
+
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  courtId   Int      @map("court_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id])
+  court     Court    @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  @@unique([userId, courtId])
+  @@map("favorites")
+}
