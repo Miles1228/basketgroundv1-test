@@ -4,13 +4,12 @@ import {
   Typography,
   Chip,
   Box,
-  Rating,
   CardActionArea,
 } from '@mui/material';
 import PlaceIcon from '@mui/icons-material/Place';
 import SportsBasketballIcon from '@mui/icons-material/SportsBasketball';
-import FavoriteIcon from '@mui/icons-material/Favorite';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import type { CourtListItem } from '../../types';
 import { parseFacilities } from '../../utils/format';
 import { FACILITY_COLORS } from '../../utils/constants';
@@ -21,124 +20,85 @@ interface CourtCardProps {
   onClick?: () => void;
 }
 
-export default function CourtCard({
-  court,
-  isSelected = false,
-  onClick,
-}: CourtCardProps): JSX.Element {
+export default function CourtCard({ court, isSelected = false, onClick }: CourtCardProps): JSX.Element {
   const facilities = parseFacilities(court.facilities);
 
   return (
     <Card
       sx={{
         cursor: 'pointer',
-        transition: 'all 0.25s ease',
-        border: isSelected ? '2.5px solid' : '1.5px solid',
-        borderColor: isSelected ? 'primary.main' : 'transparent',
+        transition: 'all 0.25s cubic-bezier(0.4,0,0.2,1)',
+        border: isSelected ? '2px solid' : '1px solid',
+        borderColor: isSelected ? 'primary.main' : 'rgba(0,0,0,0.05)',
         '&:hover': {
-          boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
-          transform: 'translateY(-3px)',
+          boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
+          transform: 'translateY(-2px)',
+          borderColor: 'rgba(79,70,229,0.2)',
         },
         overflow: 'hidden',
       }}
     >
       <CardActionArea onClick={onClick} sx={{ display: 'block' }}>
-        {/* Cover */}
+        {/* Cover — minimal gradient placeholder */}
         <Box
           sx={{
-            height: 120,
+            height: 100,
             position: 'relative',
             background: court.imageUrl
               ? `url(${court.imageUrl}) center/cover`
-              : 'linear-gradient(135deg, #ffedd5 0%, #fed7aa 50%, #fdba74 100%)',
+              : 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #c7d2fe 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
           {!court.imageUrl && (
-            <SportsBasketballIcon
-              sx={{ fontSize: 52, color: 'rgba(249,115,22,0.25)' }}
-            />
+            <SportsBasketballIcon sx={{ fontSize: 40, color: 'rgba(79,70,229,0.12)' }} />
           )}
-          {/* Count badges */}
-          <Box sx={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 0.5 }}>
-            {court._count?.reviews ? (
-              <Chip
-                icon={<ChatBubbleOutlineIcon sx={{ fontSize: 13, color: 'white' }} />}
-                label={court._count.reviews}
-                size="small"
-                sx={{
-                  height: 22,
-                  fontSize: 11,
-                  bgcolor: 'rgba(0,0,0,0.45)',
-                  color: 'white',
-                  backdropFilter: 'blur(4px)',
-                }}
-              />
-            ) : null}
-            {court._count?.favorites ? (
-              <Chip
-                icon={<FavoriteIcon sx={{ fontSize: 13, color: 'white' }} />}
-                label={court._count.favorites}
-                size="small"
-                sx={{
-                  height: 22,
-                  fontSize: 11,
-                  bgcolor: 'rgba(0,0,0,0.45)',
-                  color: 'white',
-                  backdropFilter: 'blur(4px)',
-                }}
-              />
-            ) : null}
-          </Box>
         </Box>
 
         <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
-          {/* Name */}
-          <Typography variant="subtitle2" fontWeight={700} noWrap sx={{ mb: 0.3 }}>
+          <Typography variant="subtitle2" fontWeight={700} noWrap sx={{ mb: 0.5 }}>
             {court.name}
           </Typography>
 
-          {/* Address */}
           <Box sx={{ display: 'flex', alignItems: 'flex-start', mb: 0.8 }}>
-            <PlaceIcon sx={{ fontSize: 13, color: 'text.disabled', mr: 0.3, mt: 0.3 }} />
-            <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.4 }}>
+            <PlaceIcon sx={{ fontSize: 13, color: 'text.disabled', mr: 0.3, mt: 0.2, flexShrink: 0 }} />
+            <Typography variant="caption" color="text.secondary" noWrap>
               {court.address}
             </Typography>
           </Box>
 
           {/* Facilities */}
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.4, mb: 0.8 }}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.4, mb: 1 }}>
             {facilities.slice(0, 3).map((tag) => (
               <Chip
                 key={tag}
                 label={tag}
                 size="small"
+                variant="outlined"
                 sx={{
-                  height: 20,
-                  fontSize: 10,
+                  height: 22,
+                  fontSize: 11,
                   fontWeight: 600,
-                  bgcolor: FACILITY_COLORS[tag] || '#9e9e9e',
-                  color: 'white',
+                  borderColor: FACILITY_COLORS[tag] || '#cbd5e1',
+                  color: FACILITY_COLORS[tag] || '#64748b',
+                  bgcolor: `${FACILITY_COLORS[tag]}08` || '#f8fafc',
                 }}
               />
             ))}
-            {facilities.length > 3 && (
-              <Chip
-                label={`+${facilities.length - 3}`}
-                size="small"
-                sx={{ height: 20, fontSize: 10, fontWeight: 600 }}
-              />
-            )}
           </Box>
 
-          {/* Rating */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Rating value={0} size="small" readOnly sx={{ fontSize: 16 }} />
-            <Typography variant="caption" color="text.disabled">
-              暂无评分
-            </Typography>
+          {/* Stats row */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}>
+              <ChatBubbleOutlineIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
+              <Typography variant="caption" color="text.secondary">{court._count?.reviews || 0}</Typography>
+            </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}>
+              <FavoriteBorderIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
+              <Typography variant="caption" color="text.secondary">{court._count?.favorites || 0}</Typography>
+            </Box>
           </Box>
         </CardContent>
       </CardActionArea>

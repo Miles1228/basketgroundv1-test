@@ -9,7 +9,6 @@ import {
   Menu,
   MenuItem,
   Box,
-  alpha,
 } from '@mui/material';
 import SportsBasketballIcon from '@mui/icons-material/SportsBasketball';
 import { useState } from 'react';
@@ -44,25 +43,26 @@ export default function Header(): JSX.Element {
       position="static"
       elevation={0}
       sx={{
-        background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
+        background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)',
         borderBottom: '1px solid',
-        borderColor: alpha('#fff', 0.15),
+        borderColor: 'rgba(255,255,255,0.06)',
       }}
     >
       <Toolbar sx={{ minHeight: { xs: 56, md: 64 } }}>
         <IconButton component={Link} to="/" edge="start" sx={{ mr: 0.5 }}>
           <Box
             sx={{
-              width: 38,
-              height: 38,
-              borderRadius: 2,
-              bgcolor: 'rgba(255,255,255,0.2)',
+              width: 40,
+              height: 40,
+              borderRadius: 2.5,
+              background: 'linear-gradient(135deg, #4f46e5 0%, #818cf8 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              boxShadow: '0 0 20px rgba(79,70,229,0.3)',
             }}
           >
-            <SportsBasketballIcon sx={{ color: 'white', fontSize: 24 }} />
+            <SportsBasketballIcon sx={{ color: 'white', fontSize: 22 }} />
           </Box>
         </IconButton>
         <Typography
@@ -74,11 +74,11 @@ export default function Header(): JSX.Element {
             textDecoration: 'none',
             color: 'white',
             fontWeight: 800,
-            fontSize: { xs: 18, md: 20 },
-            letterSpacing: '-0.5px',
+            fontSize: { xs: 17, md: 19 },
+            letterSpacing: '-0.3px',
           }}
         >
-          篮球场分享
+          Courts
         </Typography>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -90,10 +90,9 @@ export default function Header(): JSX.Element {
                 variant="contained"
                 size="small"
                 sx={{
-                  bgcolor: 'rgba(255,255,255,0.2)',
-                  color: 'white',
-                  backdropFilter: 'blur(8px)',
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' },
+                  background: 'linear-gradient(135deg, #4f46e5, #6366f1)',
+                  boxShadow: '0 2px 12px rgba(79,70,229,0.35)',
+                  '&:hover': { boxShadow: '0 4px 20px rgba(79,70,229,0.5)' },
                 }}
               >
                 新增球场
@@ -103,9 +102,9 @@ export default function Header(): JSX.Element {
                   sx={{
                     width: 34,
                     height: 34,
-                    bgcolor: 'rgba(255,255,255,0.3)',
+                    background: 'linear-gradient(135deg, #6366f1, #818cf8)',
                     color: 'white',
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: 700,
                   }}
                 >
@@ -116,14 +115,10 @@ export default function Header(): JSX.Element {
                 anchorEl={anchorEl}
                 open={Boolean(anchorEl)}
                 onClose={handleMenuClose}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
                 PaperProps={{ sx: { borderRadius: 2, mt: 1, minWidth: 150 } }}
               >
                 <MenuItem disabled>
-                  <Typography variant="body2" color="text.secondary">
-                    {user?.nickname}
-                  </Typography>
+                  <Typography variant="body2" color="text.secondary">{user?.nickname}</Typography>
                 </MenuItem>
                 <MenuItem onClick={handleProfile}>个人主页</MenuItem>
                 <MenuItem onClick={handleLogout}>退出登录</MenuItem>
@@ -131,16 +126,7 @@ export default function Header(): JSX.Element {
             </>
           ) : (
             <>
-              <Button
-                component={Link}
-                to="/login"
-                size="small"
-                sx={{
-                  color: 'white',
-                  fontWeight: 500,
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' },
-                }}
-              >
+              <Button component={Link} to="/login" size="small" sx={{ color: 'rgba(255,255,255,0.8)', fontWeight: 500 }}>
                 登录
               </Button>
               <Button
@@ -149,10 +135,8 @@ export default function Header(): JSX.Element {
                 variant="contained"
                 size="small"
                 sx={{
-                  bgcolor: 'white',
-                  color: 'primary.main',
+                  background: 'linear-gradient(135deg, #4f46e5, #6366f1)',
                   fontWeight: 700,
-                  '&:hover': { bgcolor: 'grey.100' },
                 }}
               >
                 注册
