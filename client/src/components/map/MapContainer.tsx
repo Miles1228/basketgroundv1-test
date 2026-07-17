@@ -204,7 +204,7 @@ export default function MapContainer({
           loadOptions.securityJsCode = AMAP_SECURITY_KEY;
         }
 
-        const AMap = await AMapLoader.load(loadOptions);
+        const AMap = await AMapLoader.load(loadOptions as Parameters<typeof AMapLoader.load>[0]);
 
         if (cancelled || !mapRef.current) return;
 
