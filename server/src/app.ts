@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
+import fs from 'fs';
 import { errorHandler } from './middleware/errorHandler';
 import authRoutes from './routes/auth';
 import courtRoutes from './routes/courts';
@@ -42,11 +43,13 @@ app.get('/api/health', (_req, res) => {
 
 // Serve React static files in production
 const clientDistPath = path.resolve(__dirname, '../../client/dist');
-app.use(express.static(clientDistPath));
-// SPA fallback: all non-API routes serve index.html
-app.get('*', (_req, res) => {
-  res.sendFile(path.join(clientDistPath, 'index.html'));
-});
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+  // SPA fallback: all non-API routes serve index.html
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+}
 
 // Global error handler
 app.use(errorHandler);
